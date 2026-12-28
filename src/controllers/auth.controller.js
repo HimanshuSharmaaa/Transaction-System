@@ -3,7 +3,7 @@ const userModel = require('../models/userModel.model');
 const config = require('../config/config.config');
 const bcryptjs = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const sendEmail = require('../service/email.service');
+const { sendEmail } = require('../service/email.service');
 const { html, subject, text } = require('../utils/getEmailInfo');
 
 // user register controller --> api/auth/register
@@ -27,8 +27,8 @@ const register = async (req, res) => {
         const textTemplate = text(newUser);
 
         const emailSent = await sendEmail(email, subject, htmlTemplate, textTemplate);
-        if(!emailSent) console.log('Email not Send to the user');
-        
+        if (!emailSent) console.log('Email not Send to the user');
+
         return res.status(201).json({ success: true, message: 'user created successfully.', user: { name: newUser.name, email: newUser.email }, token });
     } catch (error) {
         console.log('Error Occur in regiater user controller', error);

@@ -39,4 +39,66 @@ const sendEmail = async (to, subject, html, text) => {
     }
 };
 
-module.exports = sendEmail;
+// Transaction Success Email
+const sendTransactionEmail = async (userEmail, name, amount, toAccount) => {
+    try {
+        const mailOptions = {
+            from: config.email,
+            to: userEmail,
+            subject: 'Transaction Successful - Bank Management System',
+            html: `
+                <div style="font-family: Arial, sans-serif; padding: 20px;">
+                    <h2 style="color: #16a34a;">Transaction Successful!</h2>
+                    <p>Hello <b>${name}</b>,</p>
+                    <p>Your transaction has been completed successfully.</p>
+
+                    <h3>Transaction Details:</h3>
+                    <p><b>Amount:</b> ₹${amount}</p>
+                    <p><b>Transferred To Account:</b> ${toAccount}</p>
+
+                    <p>Thank you for banking with us.</p>
+                    <p>Regards,<br>Bank Management System</p>
+                </div>
+            `
+        };
+
+        await transporter.sendMail(mailOptions);
+        console.log('Transaction success email sent.');
+
+    } catch (error) {
+        console.log('Error sending transaction success email:', error);
+    }
+};
+
+// Transaction Failure Email
+const sendTransactionFailureEmail = async (userEmail, name, amount, toAccount) => {
+    try {
+        const mailOptions = {
+            from: config.email,
+            to: userEmail,
+            subject: 'Transaction Failed - Bank Management System',
+            html: `
+                <div style="font-family: Arial, sans-serif; padding: 20px;">
+                    <h2 style="color: #dc2626;">Transaction Failed!</h2>
+                    <p>Hello <b>${name}</b>,</p>
+                    <p>Unfortunately, your transaction could not be completed.</p>
+
+                    <h3>Transaction Details:</h3>
+                    <p><b>Amount:</b> ₹${amount}</p>
+                    <p><b>Recipient Account:</b> ${toAccount}</p>
+
+                    <p>If any amount was debited, please contact our support team.</p>
+                    <p>Regards,<br>Bank Management System</p>
+                </div>
+            `
+        };
+
+        await transporter.sendMail(mailOptions);
+        console.log('Transaction failure email sent.');
+
+    } catch (error) {
+        console.log('Error sending transaction failure email:', error);
+    }
+};
+
+module.exports = { sendEmail, sendTransactionEmail, sendTransactionFailureEmail };
