@@ -1,8 +1,13 @@
 const express = require('express');
 const transactionRouter = express.Router();
 const isLoggedIn = require('../middleware/isLoggedIn.middleware');
-const { createTransaction } = require('../controllers/transaction.controller');
+const isSystemUser = require('../middleware/isSystemUser.middleware');
+const { createTransaction, createInitialFundTransaction } = require('../controllers/transaction.controller');
 
-transactionRouter.post('/', isLoggedIn, createTransaction);
+// createTransaction route
+transactionRouter.post('/create', isLoggedIn, createTransaction);
+
+// createTransaction route
+transactionRouter.post('/initial-fund', isSystemUser, createInitialFundTransaction);
 
 module.exports = transactionRouter;

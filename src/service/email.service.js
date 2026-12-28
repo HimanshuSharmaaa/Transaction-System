@@ -23,7 +23,7 @@ async function testEmail() {
 
 testEmail();
 
-const sendEmail = async (to, subject, html, text) => {
+const sendRegistrationEmail = async (to, subject, html, text) => {
     try {
         const info = await transporter.sendMail({
             from: config.google_user,
@@ -101,4 +101,4 @@ const sendTransactionFailureEmail = async (userEmail, name, amount, toAccount) =
     }
 };
 
-module.exports = { sendEmail, sendTransactionEmail, sendTransactionFailureEmail };
+module.exports = { sendRegistrationEmail, sendTransactionEmail, sendTransactionFailureEmail };

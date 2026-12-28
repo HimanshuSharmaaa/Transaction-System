@@ -19,6 +19,12 @@ const userSchema = new mongoose.Schema({
         reqiured: [true, 'Password is Required Field'],
         minLength: [6, 'Password must be 6 character long']
     },
+    systemUser: {
+        type: Boolean,
+        default: false,
+        immutable: true,
+        select: false
+    }
 },{
     timestamps: true
 });

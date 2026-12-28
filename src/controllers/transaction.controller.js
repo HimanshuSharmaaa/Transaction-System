@@ -13,18 +13,17 @@ const createTransaction = async (req, res) => {
         // 1. validate request
         const { fromAccount, toAccount, amount, idempotencyKey } = req.body;
 
-        const fromAccountExists = await accountModel.findOne({ _id: fromAccount });
+        const fromAccountExists = await accountModel.findById(fromAccount);
         if (!fromAccountExists) return res.status(404).json({ success: false, message: 'Invalid from Account.' });
 
-        const toAccountExists = await accountModel.findOne({ _id: toAccount });
+        const toAccountExists = await accountModel.findById(toAccount);
         if (!toAccountExists) return res.status(404).json({ success: false, message: 'Invalid To Account.' });
-
 
         // 2. validate idempotencykey
         const isTransactionAlreadyExists = await transactionModel.findOne({ idempotencyKey });
 
         if (isTransactionAlreadyExists) {
-            if (isTransactionAlreadyExists.status === 'COMPLETED') return res.status(200).json({ success: true, message: 'transaction successful.', transaction: isTransactionAlreadyExists });
+            if (isTransactionAlreadyExists.status === 'COMPLETED') return res.status(200).json({ success: true, message: 'transaction already successfully completed.', transaction: isTransactionAlreadyExists });
 
             if (isTransactionAlreadyExists.status === 'PENDING') return res.status(200).json({ success: true, message: 'transaction still in processing.' });
 
@@ -34,9 +33,9 @@ const createTransaction = async (req, res) => {
         }
 
         // 3. check the account status.
-        if (fromAccountExists.status !== 'ACTIVE') return res.status(404).json({ success: false, message: 'Cannot perform transaction. from account is frozen or closed' });
+        if (fromAccountExists.status !== 'ACTIVE') return res.status(404).json({ success: false, message: 'Cannot perform transaction, sender account is frozen or closed' });
 
-        if (toAccountExists.status !== 'ACTIVE') return res.status(404).json({ success: false, message: 'Cannot perform transaction. to account is frozen or closed' });
+        if (toAccountExists.status !== 'ACTIVE') return res.status(404).json({ success: false, message: 'Cannot perform transaction, recevier account is frozen or closed' });
 
         // 4. derived the balance of the sender(from) account.
         const balance = await transactionModel.getBalance();
@@ -56,20 +55,54 @@ const createTransaction = async (req, res) => {
             account: fromAccount, amount, transaction: transaction._id, type: 'DEBIT'
         }, { session });
 
-        // Complete Transaction
+        // 6. Complete Transaction
         transaction.status = 'COMPLETED';
         await transaction.save({ session });
 
-        // Commit Session & End session
+        // 7. Commit Transaction Session & End session
         await session.commitTransaction();
         session.endSession();
 
+        // send user response
         await sendTransactionEmail(req.user.email, req.user.name, amount, toAccount);
         return res.status(201).json({ success: true, message: 'Transaction complted successully.', transaction });
     } catch (error) {
         console.log(error);
         return res.status(500).json({ success: false, message: 'Internal Server error.', error });
     }
+};
+
+const createInitialFundTransaction = async (req, res) => {
+    try {
+        const { toAccount, amount, idempotencyKey } = req.body;
+        if (!toAccount || !amount || !idempotencyKey) return res.status(400).json({ success: false, message: 'Invalid Input Data.' });
+
+        const toUserAccount = await accountModel.findById(toAccount);
+        if (!toUserAccount) return res.status(400).json({ success: false, message: 'Receiver Account Not Exists.' });
+
+        const fromUserAccount = await accountModel.findOne({ userId: req.user._id });
+        if (!fromUserAccount) return res.status(400).json({ success: false, message: 'From Account Not Exists.' });
+
+        const session = await mongoose.startSession();
+        session.startTransaction();
+
+        const transaction = new transactionModel({ fromAccount: fromUserAccount._id, toAccount: toUserAccount._id, amount, idempotencyKey });
+
+        const debitLedgerEntry = await ledgerModel.create([{ account: fromUserAccount, amount, transaction: transaction._id, type: 'DEBIT' }], { session });
+
+        const creaditLedgerEntry = await ledgerModel.create([{ account: toUserAccount, amount, transaction: transaction._id, type: 'CREDIT' }], { session });
+
+        transaction.status = 'COMPLETED';
+        await transaction.save({ session });
+
+        await session.commitTransaction();
+        session.endSession();
+
+        return res.status(201).json({ success: true, message: 'Initial Funds transaction completed successfully.', transaction });
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ success: false, message: 'Internal Server error.', error });
+    }
 }
 
-module.exports = { createTransaction };
+module.exports = { createTransaction, createInitialFundTransaction };

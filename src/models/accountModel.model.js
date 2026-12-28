@@ -12,7 +12,7 @@ const accountSchema = new mongoose.Schema({
         type: String,
         enum: ['ACTIVE', 'FROZEN', 'CLOSED'],
         message: 'Status must be either Active, Frozen and Closed',
-        default: 'Active'
+        default: 'ACTIVE'
     },
     currency: {
         type: String,
