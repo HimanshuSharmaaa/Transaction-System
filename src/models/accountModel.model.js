@@ -26,7 +26,7 @@ const accountSchema = new mongoose.Schema({
 accountSchema.index({ user: 1, status: 1 });
 
 accountSchema.methods.getBalance = async function () {
-    const balanceData = ledgerModel.aggregate([
+    const balanceData = await ledgerModel.aggregate([
         { $match: { account: this._id } },
         {
             $group: {
@@ -58,8 +58,13 @@ accountSchema.methods.getBalance = async function () {
         }
     ]);
 
+    console.log("Account ID:", this._id);
+console.log("Balance Data:", balanceData);
+console.log("Is Array:", Array.isArray(balanceData));
+console.log("First Element:", balanceData[0]);
+
     // New Account
-    if (balanceData.length === 0) return 0;
+    if (!balanceData || balanceData.length === 0) return 0;
     return balanceData[0].balance;
 }
 

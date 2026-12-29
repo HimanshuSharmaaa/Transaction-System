@@ -3,7 +3,7 @@ const config = require('../config/config.config');
 
 const connectToDb = async () => {
     try {
-        const status = await mongoose.connect(config.connection_string, { retryWrites: false });
+        const status = await mongoose.connect(config.connection_string);
         if (status) console.log('successfully connected to db.');
     } catch (error) {
         console.log(error);

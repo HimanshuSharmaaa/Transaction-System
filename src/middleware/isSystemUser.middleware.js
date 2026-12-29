@@ -8,6 +8,7 @@ const isSystemUser = async (req, res, next) => {
         if (!token) return res.status(401).json({ success: false, message: 'Token Not Found.' });
 
         const decoded = jwt.verify(token, config.jwt_secret);
+        console.log(decoded.userId);
         const user = await userModel.findById(decoded.userId).select('+systemUser');
         if (!user) return res.status(404).json({ success: false, message: 'User Not Found.' });
 
