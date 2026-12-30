@@ -5,6 +5,7 @@ const bcryptjs = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { sendRegistrationEmail } = require('../service/email.service');
 const { html, subject, text } = require('../utils/getEmailInfo');
+const tokenBlackListModel = require('../models/blackList.model');
 
 // user register controller --> api/auth/register
 const register = async (req, res) => {
@@ -29,7 +30,7 @@ const register = async (req, res) => {
         const emailSent = await sendRegistrationEmail(email, subject, htmlTemplate, textTemplate);
         if (!emailSent) console.log('Email not Send to the user');
 
-        return res.status(201).json({ success: true, message: 'user created successfully.', user: { name: newUser.name, email: newUser.email }, token });
+        return res.status(201).json({ success: true, message: 'user created successfully.', user: { id: newUser._id, name: newUser.name, email: newUser.email }, token });
     } catch (error) {
         console.log('Error Occur in regiater user controller', error);
         return res.status(500).json({ success: true, message: 'Internal server error.', error });
@@ -50,17 +51,24 @@ const login = async (req, res) => {
         if (!matchPassword) return res.status(401).json({ success: false, message: 'Invalid Password.' });
 
         const token = jwt.sign({ userId: user._id }, config.jwt_secret, { expiresIn: '3d' });
-
         res.cookie('token', token);
-        return res.status(200).json({ success: true, message: 'user login successfully.', user: { name: user.name, email: user.email }, token });
+        return res.status(200).json({ success: true, message: 'user login successfully.', user: { id: user._id, name: user.name, email: user.email }, token });
     } catch (error) {
         console.log('Error Occur in login user controller', error);
         return res.status(500).json({ success: false, message: 'Internal server error.', error });
     }
 };
 
-// const getUser = async (req, res) => {
+const logout = async (req, res) => {
+    try {
+        const blackList = await tokenBlackListModel.create({ token: req.token });
 
-// };
+        await res.clearCookie('token');
+        return res.status(200).json({ success: true, message: 'User Logout successfully.' });
+    } catch (error) {
+        console.log('Error Occur in login user controller', error);
+        return res.status(500).json({ success: false, message: 'Internal server error.', error });
+    }
+}
 
-module.exports = { register, login };
+module.exports = { register, login, logout };

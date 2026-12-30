@@ -1,7 +1,8 @@
 const express = require('express');
 const authRouter = express.Router();
-const { register, login } = require('../controllers/auth.controller');
+const { register, login, logout } = require('../controllers/auth.controller');
 const { body } = require('express-validator');
+const isLoggedIn = require('../middleware/isLoggedIn.middleware');
 
 // POST /api/auth/register
 authRouter.post('/register', [
@@ -15,5 +16,8 @@ authRouter.post('/login', [
     body('email', 'Email is required Field').isEmail(),
     body('password', 'Password is required Field, minimum 6 characters password.').isLength({ min: 6 }),
 ], login);
+
+// GET BLACKLIST
+authRouter.get('/logout', isLoggedIn, logout);
 
 module.exports = authRouter;

@@ -8,6 +8,6 @@ const { createTransaction, createInitialFundTransaction } = require('../controll
 transactionRouter.post('/create', isLoggedIn, createTransaction);
 
 // createTransaction route
-transactionRouter.post('/initial-fund', isSystemUser, createInitialFundTransaction);
+transactionRouter.post('/initial-fund', isLoggedIn, isSystemUser, createInitialFundTransaction);
 
 module.exports = transactionRouter;

@@ -2,6 +2,9 @@ const accountModel = require('../models/accountModel.model');
 
 const createAccount = async (req, res) => {
     try {
+        const AlreadyExists = await accountModel.findOne({userId: req.user._id});
+        if(AlreadyExists) return res.status(403).json({ success: false, message: 'User Account Already Exists.' });
+
         const account = await accountModel.create({ userId: req.user._id });
         return res.status(201).json({ success: true, message: 'Account created Successfully', account });
     } catch (error) {

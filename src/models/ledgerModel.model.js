@@ -39,11 +39,11 @@ function preventModification(){
 ledgerSchema.pre('findOneAndUpdate', preventModification);
 ledgerSchema.pre('findOneAndDelete', preventModification);
 ledgerSchema.pre('findOneAndReplace', preventModification);
+ledgerSchema.pre('deleteMany', preventModification);
+ledgerSchema.pre('updateMany', preventModification);
 ledgerSchema.pre('updateOne', preventModification);
 ledgerSchema.pre('deleteOne', preventModification);
 ledgerSchema.pre('remove', preventModification);
-ledgerSchema.pre('deleteMany', preventModification);
-ledgerSchema.pre('updateMany', preventModification);
 
 const ledgerModel = mongoose.model('Ledger', ledgerSchema);
 module.exports = ledgerModel; 

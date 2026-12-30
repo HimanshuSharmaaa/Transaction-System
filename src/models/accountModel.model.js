@@ -58,11 +58,6 @@ accountSchema.methods.getBalance = async function () {
         }
     ]);
 
-    console.log("Account ID:", this._id);
-console.log("Balance Data:", balanceData);
-console.log("Is Array:", Array.isArray(balanceData));
-console.log("First Element:", balanceData[0]);
-
     // New Account
     if (!balanceData || balanceData.length === 0) return 0;
     return balanceData[0].balance;
