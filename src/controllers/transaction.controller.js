@@ -45,7 +45,7 @@ const createTransaction = async (req, res) => {
         const session = await mongoose.startSession();
         session.startTransaction();
 
-        const transaction = await transactionModel.create({ fromAccount, toAccount, amount, idempotencyKey }, { session });
+        const [transaction] = await transactionModel.create([{ fromAccount, toAccount, amount, idempotencyKey }], { session });
 
         const creditLedgerEntry = await ledgerModel.create([{
             account: toAccount, amount, transaction: transaction._id, type: 'CREDIT'
@@ -72,6 +72,9 @@ const createTransaction = async (req, res) => {
 };
 
 const createInitialFundTransaction = async (req, res) => {
+    const error = validationResult(req);
+    if (!error.isEmpty()) return res.status(400).json({ success: false, message: 'Invalid Input Format or Incomplete data.', error: error.array() });
+
     try {
         const { toAccount, amount, idempotencyKey } = req.body;
         if (!toAccount || !amount || !idempotencyKey) return res.status(400).json({ success: false, message: 'Invalid Input Data.' });
@@ -85,7 +88,7 @@ const createInitialFundTransaction = async (req, res) => {
         const session = await mongoose.startSession();
         session.startTransaction();
 
-        const transaction = await transactionModel.create({ fromAccount: fromUserAccount._id, toAccount: toUserAccount._id, amount, idempotencyKey }, { session });
+        const [transaction] = await transactionModel.create([{ fromAccount: fromUserAccount._id, toAccount: toUserAccount._id, amount, idempotencyKey }], { session });
         
         const debitLedgerEntry = await ledgerModel.create([{ account: fromUserAccount, amount, transaction: transaction._id, type: 'DEBIT' }], { session });
         const creaditLedgerEntry = await ledgerModel.create([{ account: toUserAccount, amount, transaction: transaction._id, type: 'CREDIT' }], { session });
@@ -98,7 +101,7 @@ const createInitialFundTransaction = async (req, res) => {
         return res.status(201).json({ success: true, message: 'Initial Funds transaction completed successfully.', transaction });
     } catch (error) {
         console.log(error);
-        return res.status(500).json({ success: false, message: 'Internal Server error.', error });
+        return res.status(500).json({ success: false, message: 'Internal Server error in createInitialFundTransaction.', error });
     }
 }
 
